@@ -19,7 +19,8 @@
  * - Update() → проверяет таймаут → fallback в Idle если сервер не ответил
  */
 
-#include "DialogManager.h"
+#include "nexus/core/DialogManager.h"
+#include "nexus/core/DialogTypes.h"
 #include <iostream>
 #include <chrono>
 

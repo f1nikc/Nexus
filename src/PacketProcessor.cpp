@@ -6,7 +6,8 @@
  * Все форматы основаны на реверс-инжиниринге SAMP клиентского протокола
  */
 
-#include "PacketProcessor.h"
+#include "nexus/core/PacketProcessor.h"
+#include "nexus/core/DialogTypes.h"
 #include <cstring>
 #include <sstream>
 

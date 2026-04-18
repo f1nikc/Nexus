@@ -1,62 +1,21 @@
 /**
  * @file NexusNet.cpp
  * @brief Реализация главного сетевого ядра NexusNet
- * 
+ *
  * Этот файл содержит всю логику асинхронной обработки пакетов:
  * - Сетевой поток (NetworkThreadMain) получает пакеты от SLikeNet
  * - Пакеты кладутся в потокобезопасную очередь (PacketQueue)
  * - Игровой поток извлекает пакеты через ProcessPackets()
- * 
+ *
  * КЛЮЧЕВОЙ ПРИНЦИП: Сетевой код НЕ блокирует игровой цикл!
  */
 
-#include "NexusNet.h"
-
-// SLikeNet includes (форк RakNet)
-// В реальном проекте раскомментировать:
-// #include <SLikeNet/RakPeerInterface.h>
-// #include <SLikeNet/MessageIdentifiers.h>
-// #include <SLikeNet/RakNetTypes.h>
-// #include <SLikeNet/RakNetStatistics.h>
-
-// Для совместимости используем заглушки — в реальном проекте заменить на SLikeNet
+#include "nexus/core/NexusNet.h"
+#include "nexus/core/Types.h"
 #include <cstring>
 #include <chrono>
 #include <vector>
 
-// ============================================================================
-// Заглушки для SLikeNet (для компиляции без реальной библиотеки)
-// В реальном проекте эти классы будут из SLikeNet
-// ============================================================================
-namespace RAKNET_NAMESPACE
-{
-    struct Packet
-    {
-        uint8_t* data;
-        uint32_t length;
-        uint64_t guid;
-        uint32_t systemAddress;
-    };
-
-    class RakPeerInterface
-    {
-    public:
-        virtual ~RakPeerInterface() = default;
-        virtual bool Initialize(uint16_t max_connections, uint32_t socket_port) = 0;
-        virtual void Startup(uint32_t max_connections, int thread_priority) = 0;
-        virtual void Connect(const char* host, uint16_t port, const char* password, int password_length) = 0;
-        virtual void Shutdown(uint32_t block_time_ms) = 0;
-        virtual Packet* Receive() = 0;
-        virtual void DeallocatePacket(Packet* packet) = 0;
-        virtual bool Send(const char* data, uint32_t length, int priority, char ordering_channel, uint64_t guid, bool broadcast) = 0;
-        virtual uint32_t GetAveragePing() = 0;
-        virtual float GetPacketLoss() = 0;
-    };
-}
-
-// ============================================================================
-// Namespace alias для удобства
-// ============================================================================
 using namespace nexus::net;
 
 // ============================================================================
@@ -93,20 +52,18 @@ bool NexusNet::create(size_t max_packet_queue_size)
     }
 
     // -----------------------------------------------------------------------
-    // Шаг 1: Создаём SLikeNet peer
+    // Инициализируем SLikeNet peer через stub реализацию
     // -----------------------------------------------------------------------
-    // В реальном проекте:
-    // m_peer = RAKNET_NAMESPACE::RakPeerInterface::GetInstance();
-    // if (!m_peer) {
-    //     m_event_callback && m_event_callback(NetworkEvent::ConnectionFailed, "Failed to create RakPeer");
-    //     return false;
-    // }
-    // m_peer->Initialize(1, 0); // 1 соединение, динамический порт
-    // m_peer->Startup(1, 0);
-    
-    // Заглушка для демонстрации
-    m_peer = reinterpret_cast<RAKNET_NAMESPACE::RakPeerInterface*>(0x1); // Не nullptr
-    
+    m_peer = RAKNET_NAMESPACE::RakPeerInterface::GetInstance();
+    if (!m_peer)
+    {
+        if (m_event_callback)
+            m_event_callback(NetworkEvent::ConnectionFailed, "Failed to create RakPeer");
+        return false;
+    }
+    m_peer->Initialize(1, 0); // 1 соединение, динамический порт
+    m_peer->Startup(1, 0);
+
     // -----------------------------------------------------------------------
     // Шаг 2: Создаём потокобезопасную очередь пакетов
     // -----------------------------------------------------------------------
@@ -324,8 +281,8 @@ void NexusNet::disconnect(bool graceful)
     // -----------------------------------------------------------------------
     if (m_peer)
     {
-        // m_peer->Shutdown(100);
-        // RAKNET_NAMESPACE::RakPeerInterface::DestroyInstance(m_peer);
+        m_peer->Shutdown(100);
+        // В stub версии не уничтожаем singleton
         m_peer = nullptr;
     }
     
