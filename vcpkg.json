@@ -1,0 +1,28 @@
+{
+    "name": "samp-nexus-core",
+    "version": "0.1.0",
+    "description": "High-performance hybrid client for SAMP with async networking and dialog handshake",
+    "dependencies": [
+        {
+            "name": "slikenet",
+            "description": "Fork of RakNet — сетевой движок для SAMP"
+        },
+        {
+            "name": "detours",
+            "description": "Microsoft Detours — альтернатива MinHook (опционально)"
+        }
+    ],
+    "overrides": [
+        {
+            "name": "slikenet",
+            "version": "1.0.0"
+        }
+    ],
+    "builtin-baseline": "40619a55c5e8f7a7e56c6c21e8f05e5e8e8e8e8e",
+    "notes": {
+        "minhook": "Не через vcpkg — используется FetchContent (нет порта в vcpkg)",
+        "imgui": "Не через vcpkg — используется FetchContent (нужны DX9/Win32 backend)",
+        "slikenet": "Если не доступен в vcpkg — клонировать вручную с GitHub",
+        "vcpkg_install": "vcpkg install slikenet detours --triplet=x64-windows"
+    }
+}
