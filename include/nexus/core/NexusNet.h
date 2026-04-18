@@ -26,6 +26,7 @@
 #include "PacketQueue.h"
 #include "DialogManager.h"
 #include "PacketProcessor.h"
+#include "SLikeNetStub.h"
 
 #include <thread>
 #include <atomic>
@@ -34,17 +35,12 @@
 #include <string>
 #include <vector>
 
-// Forward declarations — SLikeNet (форк RakNet)
-// В реальном проекте: #include <SLikeNet/RakPeerInterface.h>
-namespace RAKNET_NAMESPACE
-{
-    class RakPeerInterface;
-    struct Packet;
-    struct RPCParameters;
-}
-
 namespace nexus::net
 {
+    // Используем stub namespace по умолчанию
+    using RAKNET_NAMESPACE::RakPeerInterface;
+    using RAKNET_NAMESPACE::Packet;
+    
     // ============================================================================
     // Callback-типы для уведомления внешних систем
     // ============================================================================
